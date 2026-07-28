@@ -147,11 +147,11 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
 
         {/* Breakdown details */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-black">
             <span className="font-extrabold text-xl block">{score}</span>
             Correct Answers
           </div>
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 font-bold">
+          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-300 font-black">
             <span className="font-extrabold text-xl block">{wrongCount}</span>
             Needs Review
           </div>
@@ -186,11 +186,11 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
     <div className="max-w-2xl mx-auto space-y-6 animate-fadeIn">
       {/* Header Info & Progress */}
       <div className="flex items-center justify-between text-xs sm:text-sm theme-text-secondary">
-        <span className="font-bold text-indigo-500">
+        <span className="font-extrabold text-indigo-600 dark:text-indigo-400">
           Question {currentIndex + 1} of {activeQuestions.length}
         </span>
         {isReTesting && (
-          <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs flex items-center gap-1">
+          <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold text-xs flex items-center gap-1">
             <AlertTriangle className="w-3.5 h-3.5" /> Re-Testing Mistakes
           </span>
         )}
@@ -206,7 +206,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
 
       {/* Question Box */}
       <div className="theme-panel rounded-3xl p-5 sm:p-8 space-y-6 shadow-xl border">
-        <h3 className="text-base sm:text-xl font-bold theme-text-primary leading-snug">
+        <h3 className="text-lg sm:text-2xl font-black theme-text-primary leading-snug">
           {currentQ.question}
         </h3>
 
@@ -216,18 +216,27 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
             const isSelected = selectedOptionIndex === oIdx;
             const isCorrect = oIdx === currentQ.correctAnswerIndex;
 
-            let optionStyle = 'theme-card-front hover:border-indigo-500/50';
+            let optionStyle = 'bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-indigo-500';
+            let badgeStyle = 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100';
 
             if (isSubmitted) {
               if (isCorrect) {
-                optionStyle = 'bg-emerald-500/20 border-emerald-500/60 text-emerald-700 dark:text-emerald-200 font-bold';
+                // Correct option - Vibrant green background with deep black/emerald text
+                optionStyle = 'bg-emerald-100 dark:bg-emerald-950/80 border-2 border-emerald-600 dark:border-emerald-500 text-emerald-950 dark:text-emerald-100 font-extrabold shadow-sm';
+                badgeStyle = 'bg-emerald-600 text-white font-black';
               } else if (isSelected && !isCorrect) {
-                optionStyle = 'bg-rose-500/20 border-rose-500/60 text-rose-700 dark:text-rose-200 font-bold';
+                // Selected wrong option - High-contrast rose background with dark red text
+                optionStyle = 'bg-rose-100 dark:bg-rose-950/80 border-2 border-rose-600 dark:border-rose-500 text-rose-950 dark:text-rose-100 font-extrabold shadow-sm';
+                badgeStyle = 'bg-rose-600 text-white font-black';
               } else {
-                optionStyle = 'theme-pill opacity-50 theme-text-muted';
+                // Unselected options after submission - Legible slate text
+                optionStyle = 'bg-slate-100/60 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400 font-semibold opacity-75';
+                badgeStyle = 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
               }
             } else if (isSelected) {
-              optionStyle = 'bg-indigo-600/20 border-indigo-500 text-indigo-700 dark:text-indigo-200 font-bold shadow-sm';
+              // Selected before submit
+              optionStyle = 'bg-indigo-100 dark:bg-indigo-950/80 border-2 border-indigo-600 dark:border-indigo-500 text-indigo-950 dark:text-indigo-100 font-extrabold shadow-sm';
+              badgeStyle = 'bg-indigo-600 text-white font-black';
             }
 
             return (
@@ -235,21 +244,21 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
                 key={oIdx}
                 disabled={isSubmitted}
                 onClick={() => handleSelectOption(oIdx)}
-                className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 text-xs sm:text-base cursor-pointer active:scale-98 ${optionStyle}`}
+                className={`w-full text-left p-4 rounded-2xl transition-all flex items-start justify-between gap-3 text-sm sm:text-base cursor-pointer active:scale-98 ${optionStyle}`}
               >
                 <div className="flex items-start gap-3">
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full theme-pill theme-text-primary text-xs font-bold shrink-0 mt-0.5 border">
+                  <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs shrink-0 mt-0.5 border ${badgeStyle}`}>
                     {String.fromCharCode(65 + oIdx)}
                   </span>
-                  <span className="leading-relaxed font-semibold">{option}</span>
+                  <span className="leading-relaxed font-bold">{option}</span>
                 </div>
 
                 {isSubmitted && (
                   <div className="shrink-0 mt-0.5">
                     {isCorrect ? (
-                      <CheckCircle className="w-5 h-5 text-emerald-500" />
+                      <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                     ) : isSelected ? (
-                      <XCircle className="w-5 h-5 text-rose-500" />
+                      <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                     ) : null}
                   </div>
                 )}
@@ -258,14 +267,14 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
           })}
         </div>
 
-        {/* Explanation Card after submitting */}
+        {/* High-Contrast Explanation Box after submitting */}
         {isSubmitted && (
-          <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-500/30 space-y-2 text-xs sm:text-sm animate-fadeIn">
-            <div className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-400 font-bold">
-              <HelpCircle className="w-4 h-4" />
+          <div className="p-5 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/60 border-2 border-indigo-300 dark:border-indigo-800 space-y-2 text-xs sm:text-sm animate-fadeIn shadow-sm">
+            <div className="flex items-center gap-1.5 text-indigo-900 dark:text-indigo-300 font-black text-sm">
+              <HelpCircle className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Explanation
             </div>
-            <p className="theme-text-secondary leading-relaxed font-medium">{currentQ.explanation}</p>
+            <p className="text-slate-900 dark:text-slate-100 leading-relaxed font-semibold">{currentQ.explanation}</p>
           </div>
         )}
 
@@ -275,7 +284,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
             <button
               onClick={handleSubmitAnswer}
               disabled={selectedOptionIndex === undefined}
-              className={`px-6 py-2.5 rounded-xl text-xs font-bold transition active:scale-95 ${
+              className={`px-6 py-3 rounded-xl text-xs font-bold transition active:scale-95 ${
                 selectedOptionIndex !== undefined
                   ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md cursor-pointer'
                   : 'theme-pill theme-text-muted cursor-not-allowed border'
@@ -286,7 +295,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
           ) : (
             <button
               onClick={handleNextQuestion}
-              className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2 shadow-md transition cursor-pointer active:scale-95"
+              className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-2 shadow-md transition cursor-pointer active:scale-95"
             >
               {currentIndex < activeQuestions.length - 1 ? (
                 <>
