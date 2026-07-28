@@ -36,8 +36,8 @@ JSON Schema:
 }
 
 Rules:
-1. Provide between 4 to 8 flashcards.
-2. Provide between 3 to 6 quiz questions.
+1. When generating a NEW study set, provide between 4 to 8 flashcards and 3 to 6 quiz questions.
+2. When REFINING or ADDING to an existing study set (e.g. "Add 3 more questions"), you MUST KEEP ALL EXISTING flashcards and quiz questions, and APPEND the requested new items to the JSON array.
 3. Every quiz question MUST have exactly 4 options.
 4. "correctAnswerIndex" MUST be an integer 0, 1, 2, or 3 pointing to the correct option in "options".
 5. Ensure content is accurate, clear, and directly derived from the user's input.
@@ -82,13 +82,14 @@ export async function POST(req: NextRequest): Promise<NextResponse<GenerateApiRe
 Existing Study Set:
 Title: ${existingMaterial.title}
 Summary: ${existingMaterial.summary}
-Current Flashcards: ${JSON.stringify(existingMaterial.flashcards)}
-Current Quiz: ${JSON.stringify(existingMaterial.quiz)}
+Current Flashcards (${existingMaterial.flashcards.length} items): ${JSON.stringify(existingMaterial.flashcards)}
+Current Quiz (${existingMaterial.quiz.length} items): ${JSON.stringify(existingMaterial.quiz)}
 
 REFINEMENT INSTRUCTION:
 ${refinementInstruction}
 
-Modify, update, or expand the study set based on the refinement instruction. Return the updated JSON matching the required schema.
+CRITICAL INSTRUCTION:
+Keep ALL existing ${existingMaterial.flashcards.length} flashcards and ${existingMaterial.quiz.length} quiz questions intact in your output, and APPEND the new requested items specified by the user's refinement instruction. Return the complete updated JSON.
       `.trim();
     } else {
       fullUserPrompt = `Create a complete study pack (Flashcards + Quiz) based on the following study notes:\n\n${prompt}`;
@@ -200,6 +201,23 @@ Modify, update, or expand the study set based on the refinement instruction. Ret
     let validatedMaterial: StudyMaterial;
     try {
       validatedMaterial = validateAndRepairStudyMaterial(parsedJson);
+
+      // If mode is refine, guarantee that new items were merged with existing ones
+      if (mode === 'refine' && existingMaterial) {
+        if (validatedMaterial.flashcards.length < existingMaterial.flashcards.length) {
+          // Merge existing and new flashcards safely
+          const existingIds = new Set(existingMaterial.flashcards.map(f => f.id));
+          const uniqueNewCards = validatedMaterial.flashcards.filter(f => !existingIds.has(f.id));
+          validatedMaterial.flashcards = [...existingMaterial.flashcards, ...uniqueNewCards];
+        }
+
+        if (validatedMaterial.quiz.length < existingMaterial.quiz.length) {
+          // Merge existing and new quiz questions safely
+          const existingQuizIds = new Set(existingMaterial.quiz.map(q => q.id));
+          const uniqueNewQuiz = validatedMaterial.quiz.filter(q => !existingQuizIds.has(q.id));
+          validatedMaterial.quiz = [...existingMaterial.quiz, ...uniqueNewQuiz];
+        }
+      }
     } catch (schemaErr: any) {
       return NextResponse.json(
         {

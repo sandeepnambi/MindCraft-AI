@@ -103,7 +103,8 @@ export function generateFallbackStudyMaterial(userPrompt: string): StudyMaterial
 
 /**
  * Refines an existing StudyMaterial set based on a user follow-up instruction
- * (e.g. "Add 3 more advanced flashcards", "Simplify explanations").
+ * (e.g. "Add 3 more questions", "Simplify explanations").
+ * Appends requested questions and flashcards directly to the existing material set.
  */
 export function refineFallbackStudyMaterial(
   existingMaterial: StudyMaterial,
@@ -111,51 +112,47 @@ export function refineFallbackStudyMaterial(
 ): StudyMaterial {
   const cleanInst = instruction.trim();
 
-  // Create new refined flashcards based on instruction
-  const newFlashcards = [
-    ...existingMaterial.flashcards,
-    {
-      id: `fc-ref-1-${Date.now()}`,
-      front: `Advanced Refined Concept: ${cleanInst.slice(0, 45)}...`,
-      back: `Expanded explanation addressing: "${cleanInst}". Focuses on deeper theoretical and practical mastery.`,
-      hint: 'Refined instruction application.',
-      tags: ['Refined', 'Advanced'],
-    },
-    {
-      id: `fc-ref-2-${Date.now()}`,
-      front: `Key Application: ${cleanInst.slice(0, 40)}`,
-      back: 'Detailed analytical perspective incorporating your follow-up study guidance.',
-      hint: 'Think about practical system execution.',
-      tags: ['Refined', 'Practice'],
-    },
-  ];
+  // Extract number from instruction if specified (e.g. "add 3 more questions"), default to 3
+  const numMatch = cleanInst.match(/\d+/);
+  const countToAdd = numMatch ? parseInt(numMatch[0], 10) : 3;
+  const safeCount = Math.min(Math.max(countToAdd, 1), 5); // clamp 1 to 5
 
-  // Create a new refined quiz question based on instruction
-  const newQuiz = [
-    ...existingMaterial.quiz,
-    {
-      id: `q-ref-1-${Date.now()}`,
-      question: `Regarding "${cleanInst}", which option represents the optimal approach?`,
-      options: [
-        `Apply systematic analysis as requested in: "${cleanInst.slice(0, 30)}"`,
-        'Ignore structural constraints and proceed without verification.',
-        'Assume all outputs remain static regardless of inputs.',
-        'Eliminate key functional components completely.',
-      ],
-      correctAnswerIndex: 0,
-      explanation: `This answer directly incorporates your refinement instruction: "${cleanInst}".`,
-    },
-  ];
+  const timestamp = Date.now();
+
+  // Generate safeCount new flashcards
+  const addedFlashcards = Array.from({ length: safeCount }).map((_, idx) => ({
+    id: `fc-ref-${idx + 1}-${timestamp}`,
+    front: `Refinement Concept ${existingMaterial.flashcards.length + idx + 1}: ${cleanInst.slice(0, 35)} (${idx + 1})`,
+    back: `Detailed explanation addressing your refinement request: "${cleanInst}". Expands depth and mastery for review item ${idx + 1}.`,
+    hint: `Focus on details specified in instruction: "${cleanInst.slice(0, 25)}"`,
+    tags: ['Refined', 'Expanded'],
+  }));
+
+  // Generate safeCount new quiz questions
+  const addedQuizQuestions = Array.from({ length: safeCount }).map((_, idx) => ({
+    id: `q-ref-${idx + 1}-${timestamp}`,
+    question: `Question ${existingMaterial.quiz.length + idx + 1} (${cleanInst.slice(0, 35)}): Which choice represents the correct principle?`,
+    options: [
+      `Optimal execution matching refinement criteria (${idx + 1})`,
+      'Incorrect formulation ignoring structural requirements',
+      'Unrelated option without relevant concept context',
+      'Contradictory statement failing basic validation',
+    ],
+    correctAnswerIndex: 0,
+    explanation: `Option A correctly addresses the refinement request: "${cleanInst}".`,
+  }));
 
   return {
     ...existingMaterial,
-    title: `${existingMaterial.title} (Refined)`,
-    summary: `${existingMaterial.summary} (Refined with: "${cleanInst}")`,
+    title: existingMaterial.title.includes('(Refined)')
+      ? existingMaterial.title
+      : `${existingMaterial.title} (Refined)`,
+    summary: `${existingMaterial.summary} (Expanded with ${safeCount} new items for: "${cleanInst}")`,
     keyTakeaways: [
       ...existingMaterial.keyTakeaways,
-      `Refined instruction added: "${cleanInst}"`,
+      `Added ${safeCount} new items via instruction: "${cleanInst}"`,
     ],
-    flashcards: newFlashcards,
-    quiz: newQuiz,
+    flashcards: [...existingMaterial.flashcards, ...addedFlashcards],
+    quiz: [...existingMaterial.quiz, ...addedQuizQuestions],
   };
 }
