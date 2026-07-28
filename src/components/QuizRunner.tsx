@@ -147,11 +147,11 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
 
         {/* Breakdown details */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-black">
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-black">
             <span className="font-extrabold text-xl block">{score}</span>
             Correct Answers
           </div>
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-300 font-black">
+          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 font-black">
             <span className="font-extrabold text-xl block">{wrongCount}</span>
             Needs Review
           </div>
@@ -190,7 +190,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
           Question {currentIndex + 1} of {activeQuestions.length}
         </span>
         {isReTesting && (
-          <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold text-xs flex items-center gap-1">
+          <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs flex items-center gap-1">
             <AlertTriangle className="w-3.5 h-3.5" /> Re-Testing Mistakes
           </span>
         )}
@@ -216,27 +216,27 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
             const isSelected = selectedOptionIndex === oIdx;
             const isCorrect = oIdx === currentQ.correctAnswerIndex;
 
-            let optionStyle = 'bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-indigo-500';
-            let badgeStyle = 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100';
+            let optionStyle = 'theme-card-front border hover:border-indigo-500/70';
+            let badgeStyle = 'theme-pill theme-text-primary border';
 
             if (isSubmitted) {
               if (isCorrect) {
-                // Correct option - Vibrant green background with deep black/emerald text
-                optionStyle = 'bg-emerald-100 dark:bg-emerald-950/80 border-2 border-emerald-600 dark:border-emerald-500 text-emerald-950 dark:text-emerald-100 font-extrabold shadow-sm';
-                badgeStyle = 'bg-emerald-600 text-white font-black';
+                // Correct option - High Contrast Green with Theme Text Primary
+                optionStyle = 'bg-emerald-500/15 border-2 border-emerald-600 dark:border-emerald-500 theme-text-primary font-black shadow-sm';
+                badgeStyle = 'bg-emerald-600 text-white font-black border-0';
               } else if (isSelected && !isCorrect) {
-                // Selected wrong option - High-contrast rose background with dark red text
-                optionStyle = 'bg-rose-100 dark:bg-rose-950/80 border-2 border-rose-600 dark:border-rose-500 text-rose-950 dark:text-rose-100 font-extrabold shadow-sm';
-                badgeStyle = 'bg-rose-600 text-white font-black';
+                // Selected wrong option - High Contrast Rose Red with Theme Text Primary
+                optionStyle = 'bg-rose-500/15 border-2 border-rose-600 dark:border-rose-500 theme-text-primary font-black shadow-sm';
+                badgeStyle = 'bg-rose-600 text-white font-black border-0';
               } else {
-                // Unselected options after submission - Legible slate text
-                optionStyle = 'bg-slate-100/60 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400 font-semibold opacity-75';
-                badgeStyle = 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+                // Unselected options after submission - Crisp White Card with Primary Text
+                optionStyle = 'theme-card-front border opacity-70 theme-text-primary font-semibold';
+                badgeStyle = 'theme-pill theme-text-primary border';
               }
             } else if (isSelected) {
               // Selected before submit
-              optionStyle = 'bg-indigo-100 dark:bg-indigo-950/80 border-2 border-indigo-600 dark:border-indigo-500 text-indigo-950 dark:text-indigo-100 font-extrabold shadow-sm';
-              badgeStyle = 'bg-indigo-600 text-white font-black';
+              optionStyle = 'bg-indigo-500/15 border-2 border-indigo-600 dark:border-indigo-500 theme-text-primary font-black shadow-sm';
+              badgeStyle = 'bg-indigo-600 text-white font-black border-0';
             }
 
             return (
@@ -247,10 +247,10 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
                 className={`w-full text-left p-4 rounded-2xl transition-all flex items-start justify-between gap-3 text-sm sm:text-base cursor-pointer active:scale-98 ${optionStyle}`}
               >
                 <div className="flex items-start gap-3">
-                  <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs shrink-0 mt-0.5 border ${badgeStyle}`}>
+                  <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs shrink-0 mt-0.5 ${badgeStyle}`}>
                     {String.fromCharCode(65 + oIdx)}
                   </span>
-                  <span className="leading-relaxed font-bold">{option}</span>
+                  <span className="leading-relaxed theme-text-primary font-extrabold">{option}</span>
                 </div>
 
                 {isSubmitted && (
@@ -267,14 +267,14 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({ questions }) => {
           })}
         </div>
 
-        {/* High-Contrast Explanation Box after submitting */}
+        {/* Explanation Box after submitting */}
         {isSubmitted && (
-          <div className="p-5 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/60 border-2 border-indigo-300 dark:border-indigo-800 space-y-2 text-xs sm:text-sm animate-fadeIn shadow-sm">
-            <div className="flex items-center gap-1.5 text-indigo-900 dark:text-indigo-300 font-black text-sm">
-              <HelpCircle className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <div className="theme-panel rounded-2xl p-5 border-2 border-indigo-500/40 space-y-2 text-xs sm:text-sm animate-fadeIn shadow-sm">
+            <div className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-black text-sm">
+              <HelpCircle className="w-4.5 h-4.5 text-indigo-500" />
               Explanation
             </div>
-            <p className="text-slate-900 dark:text-slate-100 leading-relaxed font-semibold">{currentQ.explanation}</p>
+            <p className="theme-text-primary leading-relaxed font-semibold">{currentQ.explanation}</p>
           </div>
         )}
 
