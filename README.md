@@ -19,9 +19,9 @@
 - **Light Mode**: Pure crisp white background (`#f8fafc`), high-contrast deep slate text (`#0f172a`), and clear borders.
 - **Dark Mode**: Deep midnight navy background (`#0b0f19`) with light slate text.
 
-### 3. Stretch Goals & Advanced Workflows
-- **Refinement Loop**: Follow-up prompt bar allowing users to edit or expand existing study sets (*"Add 3 more advanced flashcards"*, *"Simplify explanations"*).
-- **Mobile Touch Gestures**: Swipe left/right on touch devices to navigate flashcards; tap to flip.
+### 3. Refinement Loop & Mobile Gesture Engine
+- **Refinement Loop (Follow-Up Edits)**: Typing follow-up instructions (e.g., *"Add 3 more questions"*, *"Simplify explanations"*) dynamically appends requested flashcards and quiz questions directly to the active set without clearing previous progress.
+- **Mobile Touch Gestures**: Swipe left/right on touch devices to navigate flashcards; tap to flip. Responsive touch layouts on all smartphone viewports.
 - **Zero-Config Interactive Demo**: Test all features instantly using the **"Try Demo Pack"** button even without an active API key.
 
 ---
