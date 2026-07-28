@@ -137,10 +137,10 @@ export default function Home() {
       />
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8">
         {/* VIEW 1: LANDING & GENERATOR HUB */}
         {currentView === 'landing' && (
-          <div className="space-y-8">
+          <div className="space-y-6 sm:space-y-8">
             <LandingHub
               promptInput={promptInput}
               onPromptChange={setPromptInput}
@@ -165,7 +165,7 @@ export default function Home() {
 
         {/* LOADING SKELETON STATE */}
         {status === 'loading' && (
-          <div className="glass-panel rounded-3xl p-8 space-y-6 max-w-3xl mx-auto animate-pulse my-8">
+          <div className="theme-panel rounded-3xl p-6 sm:p-8 space-y-6 max-w-3xl mx-auto border animate-pulse my-4 sm:my-8">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 animate-shimmer" />
               <div className="space-y-2 flex-1">
@@ -194,27 +194,27 @@ export default function Home() {
 
         {/* ACTIVE STUDY MATERIAL WORKSPACE (OVERVIEW, FLASHCARDS, QUIZ) */}
         {material && status !== 'loading' && currentView !== 'landing' && currentView !== 'library' && (
-          <div className="space-y-6">
-            {/* STUDY PACK TOOLBAR */}
-            <div className="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-md">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                  Active Set
+          <div className="space-y-4 sm:space-y-6">
+            {/* MOBILE & DESKTOP ACTIVE SET TOOLBAR */}
+            <div className="theme-panel rounded-2xl p-3 sm:p-4 border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-md">
+              <div className="flex items-center gap-2 overflow-hidden">
+                <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 whitespace-nowrap shrink-0">
+                  ACTIVE SET
                 </span>
-                <h2 className="text-sm sm:text-base font-bold theme-text-primary truncate max-w-xs sm:max-w-md">
+                <h2 className="text-xs sm:text-base font-extrabold theme-text-primary truncate">
                   {material.title}
                 </h2>
               </div>
 
               {/* Pack Utility Actions */}
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
                 <button
                   onClick={handleSaveSession}
-                  className="px-3.5 py-1.5 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-bold flex items-center gap-1.5 hover:bg-indigo-600/20 transition cursor-pointer"
+                  className="px-3 py-2 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-indigo-600/20 transition cursor-pointer active:scale-95"
                 >
                   {sessionSavedNotice ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-500" /> Saved to Library!
+                      <Check className="w-3.5 h-3.5 text-emerald-500" /> Saved!
                     </>
                   ) : (
                     <>
@@ -225,7 +225,7 @@ export default function Home() {
 
                 <button
                   onClick={() => setCurrentView('landing')}
-                  className="px-3.5 py-1.5 rounded-xl theme-card theme-text-primary text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-3 py-2 rounded-xl theme-pill theme-text-primary text-xs font-bold flex items-center justify-center gap-1.5 border transition cursor-pointer active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5" /> New Set
                 </button>
@@ -263,8 +263,6 @@ export default function Home() {
           />
         )}
       </main>
-
-
     </div>
   );
 }
